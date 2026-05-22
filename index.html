@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>InstaSights - Smart & Secure Analyzer</title>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+    <style>
+        /* 1. CORE THEME & COLORS */
+        :root {
+            --bg-body: #0a0b10;
+            --bg-card: #14161f;
+            --text-main: #f0f1f5;
+            --text-muted: #9ba1b0;
+            --accent-pink: #ff00a8;
+            --accent-orange: #ffb800;
+            --accent-emerald: #10b981;
+            --font-sans: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --transition-speed: 0.2s;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--font-sans);
+            background-color: #1a1e29;
+            background-image:
+                radial-gradient(circle at center, rgba(230, 0, 160, 0.15) 0%, rgba(20, 24, 36, 0.4) 100%),
+                url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?q=80&w=1920');
+            background-size: cover;
+            background-position: center;
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .max-width-container {
+            max-width: 960px;
+            margin: 0 auto;
+            padding: 0 24px;
+            width: 100%;
+        }
+
+        nav {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            background-color: rgba(10, 11, 16, 0.85);
+            backdrop-filter: blur(8px);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .nav-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 64px;
+        }
+
+        .brand-logo {
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        .brand-insights {
+            font-weight: 400;
+            color: var(--text-muted);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 16px;
+            font-size: 14px;
+        }
+
+        .nav-link {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color var(--transition-speed);
+        }
+
+        .nav-link:hover {
+            color: var(--text-main);
+        }
+
+        main {
+            flex-grow: 1;
+            padding: 48px 0;
+        }
+
+        header.welcome-section {
+            text-align: center;
+            margin-bottom: 56px;
+        }
+
+        .hello-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background-color: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 100px;
+            padding: 6px 12px;
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        .accent-dot-emerald {
+            color: var(--accent-emerald);
+        }
+
+        .gradient-title {
+            font-size: 56px;
+            font-weight: 800;
+            letter-spacing: -2px;
+            line-height: 1.1;
+            background: linear-gradient(135deg, var(--accent-pink) 0%, var(--accent-orange) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 16px;
+        }
+
+        .glass-panel {
+            background-color: rgba(20, 22, 31, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 24px;
+            padding: 32px;
+            margin-bottom: 56px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .value-props-list {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        .value-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .value-icon {
+            font-size: 28px;
+        }
+
+        .value-item .title {
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .value-item .desc {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        .drop-zone {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 48px;
+            text-align: center;
+            cursor: pointer;
+            background-color: rgba(10, 11, 16, 0.4);
+            transition: border-color var(--transition-speed), background-color var(--transition-speed), box-shadow var(--transition-speed);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .drop-zone:hover {
+            border-color: rgba(255, 0, 168, 0.3);
+            background-color: rgba(10, 11, 16, 0.6);
+            box-shadow: 0 0 20px rgba(255, 0, 168, 0.05);
+        }
+
+        .drop-icon {
+            font-size: 32px;
+            color: #404552;
+        }
+
+        .drop-text-primary {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .drop-text-muted {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin-top: -8px;
+        }
+
+        .browse-btn {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            border: 1.5px solid var(--accent-pink);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 500;
+            font-size: 14px;
+            cursor: pointer;
+            transition: background-color var(--transition-speed), transform var(--transition-speed);
+        }
+
+        .browse-btn:hover {
+            background-color: rgba(255, 0, 168, 0.1);
+            transform: translateY(-1px);
+        }
+
+        #file-input {
+            display: none;
+        }
+
+        #results-section {
+            margin-top: 48px;
+            display: none;
+        }
+
+        .process-section {
+            padding: 24px 0 48px;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 24px;
+            text-align: center;
+        }
+
+        .step-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 32px;
+        }
+
+        .step-card {
+            background-color: var(--bg-card);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            padding: 24px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+        }
+
+        .step-number {
+            font-size: 32px;
+            font-weight: 800;
+            color: #ffffff;
+            margin-top: -4px;
+        }
+
+        .step-content {
+            flex: 1;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 16px;
+            margin-bottom: 4px;
+        }
+
+        .step-body {
+            color: var(--text-muted);
+            font-size: 14px;
+        }
+
+        footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.04);
+            background-color: var(--bg-card);
+            padding: 32px 0;
+            text-align: center;
+            font-size: 13px;
+            color: #5a606e;
+        }
+    </style>
+</head>
+
+<body>
+
+    <nav>
+        <div class="max-width-container nav-wrapper">
+            <div class="brand-logo">
+                <span class="logo-dot" style="background-color: var(--accent-pink);"></span>
+                <span class="logo-dot" style="background-color: var(--accent-orange);"></span>
+                <span>Insta<span class="brand-insights">sights</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="#how-to" class="nav-link">How it works</a>
+                <a href="#" class="nav-link">About Privacy</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="max-width-container">
+        <header class="welcome-section">
+            <div class="hello-badge">
+                <span class="accent-dot-emerald">●</span>
+                <span>Welcome, InstaSights Analyzer is here to help you know your Instagram connections better.</span>
+            </div>
+            <h1 class="gradient-title">Instagram connection analyzer</h1>
+        </header>
+
+        <section class="glass-panel">
+            <div class="value-props-list">
+                <div class="value-item">
+                    <span class="value-icon">🤝</span>
+                    <span class="title">Mutuals</span>
+                    <span class="desc">You follow each other</span>
+                </div>
+                <div class="value-item">
+                    <span class="value-icon">🏆</span>
+                    <span class="title">Fans</span>
+                    <span class="desc">They follow you, but you don't follow back</span>
+                </div>
+                <div class="value-item">
+                    <span class="value-icon">🔎</span>
+                    <span class="title">Fake Friends</span>
+                    <span class="desc">You follow them, but they are hiding</span>
+                </div>
+            </div>
+
+            <div class="drop-zone" id="drop-zone">
+                <div class="drop-icon">📂</div>
+                <div class="drop-text-primary"> Upload your instagram's Json .zip file</div>
+                <div class="drop-text-muted">Get insights about your connections. 100% private, no data leaves your device.</div>
+                <button type="button" class="browse-btn">Browse Files</button>
+                <input type="file" id="file-input" accept=".zip,.json" multiple>
+            </div>
+
+            <div id="results-section"></div>
+        </section>
+
+        <section id="how-to" class="process-section">
+            <div class="section-label">A Simple and 100% Secure Process</div>
+            <div class="step-grid">
+                <div class="step-card">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <div class="step-title">How to download Your Data</div>
+                        <p class="step-body" style="margin-bottom: 20px;">
+                            Inside Instagram Settings(or 3 horizontal lines) -> Account centre -> Your informations and permissions -> Create a export(change html to json). This is a secure file of your connections.</p>
+                        
+                        <button type="button" id="card-guide-btn" class="browse-btn" style="border-color: var(--accent-orange); display: inline-flex; align-items: center; gap: 8px;">
+                            <span>📸</span> View Step-by-Step Screenshot Guide
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="max-width-container">
+            © 2026 InstaSights Analyzer. Privacy-First. Created for Showcase.
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
